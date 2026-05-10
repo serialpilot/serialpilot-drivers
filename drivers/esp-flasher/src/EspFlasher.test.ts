@@ -124,4 +124,16 @@ describe('EspFlasher', () => {
     expect(rejected).to.be.instanceOf(Error)
     expect(rejected.message).to.match(/closed/i)
   })
+
+  it('emits parse-error when an inbound frame fails to parse', async () => {
+    const t = new MockTransport()
+    const f = new EspFlasher({ transport: t })
+    await f.open()
+    const errs: any[] = []
+    f.on('parse-error', e => errs.push(e))
+    // SLIP-wrap a too-short frame (less than the 10-byte minimum parseResponse expects).
+    t.inject(Buffer.from([0xC0, 0x01, 0x08, 0xC0]))
+    expect(errs).to.have.length(1)
+    expect(errs[0].reason).to.match(/invalid response/i)
+  })
 })
