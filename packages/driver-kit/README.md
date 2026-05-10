@@ -11,6 +11,7 @@ Tiny shared building blocks for [SerialPilot](https://github.com/serialpilot/ser
 - `Transport` — the duplex interface drivers expect from a port.
 - `DeviceState`, `BaseEventName`, `BaseEventPayloads`, `DriverError`, `makeDriverError` — shared event taxonomy types and error helper.
 - `createLogger(namespace)` — debug-namespaced logger factory (`serialpilot:driver:<name>`).
+- Optional `Transport.setSignals({dtr, rts})` for modem control. `MockTransport` records all calls to `signalsLog`.
 
 ## Install
 
