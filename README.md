@@ -2,18 +2,30 @@
 
 Higher-level device drivers built on [SerialPilot](https://github.com/serialpilot/serialpilot).
 
-This repo is the home of:
+This monorepo ships four packages:
 
-- **`@serialpilot/driver-kit`** — small shared building blocks: `Device` base class, `MockTransport` for tests, debug logger.
-- **`@serialpilot/driver-grbl`** — GRBL CNC controller driver. *(coming in Phase 2)*
-- **`@serialpilot/driver-gps`** — NMEA 0183 GPS receiver driver. *(coming in Phase 1)*
-- **`@serialpilot/driver-esp-flasher`** — ESP32 / ESP8266 ROM-bootloader flasher. *(coming in Phase 3)*
+| Package | Version | Purpose |
+| --- | --- | --- |
+| [`@serialpilot/driver-kit`](./packages/driver-kit/) | 0.4.0 | Shared building blocks: `Device` base, `Transport`, `MockTransport`, `LineBuffer`, `createLogger` |
+| [`@serialpilot/driver-gps`](./drivers/gps/) | 0.1.0 | NMEA 0183 GPS receiver — GGA/RMC/GSA/GSV, typed `Fix` events |
+| [`@serialpilot/driver-grbl`](./drivers/grbl/) | 0.1.0 | GRBL 1.1 CNC controller — typed status, command-queued G-code, real-time control |
+| [`@serialpilot/driver-esp-flasher`](./drivers/esp-flasher/) | 0.1.0 | ESP32/ESP8266 ROM-bootloader flasher — SLIP framing, chip detect, flash with progress |
 
-Drivers consume the published `serialpilot` and `@serialpilot/*` packages from npm. The core toolkit lives in [`serialpilot/serialpilot`](https://github.com/serialpilot/serialpilot).
+All drivers consume the published `serialpilot` core toolkit from npm. Each driver's own README has install + quickstart + API reference.
+
+## Examples
+
+Runnable examples live under [`examples/`](./examples/):
+
+- [`gps-live-fix`](./examples/gps-live-fix/) — print live NMEA fixes
+- [`grbl-jog-cli`](./examples/grbl-jog-cli/) — interactive CNC jog control
+- [`esp-flash-blink`](./examples/esp-flash-blink/) — flash a `.bin` to an ESP chip
+
+Each example includes a small `serialPilotTransport.ts` adapter that wraps `SerialPilot`'s callback-style API in the promise-based `Transport` interface that drivers expect.
 
 ## Status
 
-Phase 0 — Foundation. Toolchain, CI, and `driver-kit` only.
+All four flagship phases delivered. Lint/typecheck/build clean across all workspaces, ≥ 90% line coverage on every driver source file. CI matrix: Node 20/22/24 × ubuntu/macos/windows.
 
 ## Developing
 
@@ -21,8 +33,13 @@ Phase 0 — Foundation. Toolchain, CI, and `driver-kit` only.
 git clone git@github.com:serialpilot/serialpilot-drivers.git
 cd serialpilot-drivers
 npm install
+npm run lint
+npm run typecheck
+npm run build
 npm test
 ```
+
+All four must pass before opening a PR. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
