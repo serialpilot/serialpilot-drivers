@@ -2,7 +2,7 @@
 
 Tiny shared building blocks for [SerialPilot](https://github.com/serialpilot/serialpilot) device drivers.
 
-> ⚠️ This package is intentionally small. It is **not** an SDK or framework. It exists so the three flagship drivers (GRBL, GPS, ESP-flasher) don't duplicate basic plumbing.
+> ⚠️ This package is intentionally small. It is **not** an SDK or framework. It exists so the six downstream drivers (AT, GPS, GRBL, ESP-flasher, Modbus RTU, Plantower) don't duplicate basic plumbing.
 
 ## What's exported
 
