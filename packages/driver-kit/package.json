@@ -1,0 +1,42 @@
+{
+  "name": "@serialpilot/driver-kit",
+  "version": "0.1.0",
+  "description": "Tiny shared building blocks for serialpilot device drivers — Device base, MockTransport, event taxonomy, logger.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "files": [
+    "src/",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "debug": "4.3.7"
+  },
+  "devDependencies": {
+    "@types/debug": "4.1.12",
+    "@types/node": "25.0.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serialpilot/serialpilot-drivers.git",
+    "directory": "packages/driver-kit"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": ["serialpilot", "driver", "serial", "embedded"]
+}

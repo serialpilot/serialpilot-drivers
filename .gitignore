@@ -1,0 +1,14 @@
+node_modules/
+dist/
+lib/
+coverage/
+.nyc_output/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.tsbuildinfo
+.idea/
+.vscode/
