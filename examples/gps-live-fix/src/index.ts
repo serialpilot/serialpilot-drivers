@@ -1,5 +1,5 @@
-import { SerialPilot } from 'serialpilot'
 import { Gps } from '@serialpilot/driver-gps'
+import { serialPilotTransport } from './serialPilotTransport.ts'
 
 const path = process.argv[2]
 if (!path) {
@@ -7,8 +7,8 @@ if (!path) {
   process.exit(1)
 }
 
-const port = new SerialPilot({ path, baudRate: 9600 })
-const gps = new Gps({ transport: port })
+const transport = serialPilotTransport({ path, baudRate: 9600 })
+const gps = new Gps({ transport })
 
 gps.on('fix', f => {
   const lat = f.lat.toFixed(6)

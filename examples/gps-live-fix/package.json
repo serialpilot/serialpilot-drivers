@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@serialpilot/driver-gps": "*",
+    "@serialpilot/driver-kit": "*",
     "serialpilot": "^1.0.1"
   },
   "devDependencies": {
