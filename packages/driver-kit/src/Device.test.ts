@@ -93,4 +93,30 @@ describe('Device', () => {
     expect(d.state).to.equal('closed')
     expect(t.closeCalls).to.equal(0)
   })
+
+  it('unwires transport listeners and enters error state when open() fails', async () => {
+    class FailingTransport extends EventEmitter implements Transport {
+      isOpen = false
+      async open() { throw new Error('port busy') }
+      async close() { this.isOpen = false }
+      async write() { /* no-op */ }
+    }
+    const t = new FailingTransport()
+    const d = new TestDevice(t)
+    let threw: unknown
+    try { await d.open() } catch (e) { threw = e }
+    expect(threw).to.be.instanceOf(Error)
+    expect((threw as Error).message).to.equal('port busy')
+    expect(d.state).to.equal('error')
+
+    const events: string[] = []
+    d.on('data', () => events.push('data'))
+    d.on('error', () => events.push('error'))
+    d.on('close', () => events.push('close'))
+    t.on('error', () => { /* suppress unhandled error throw at transport */ })
+    t.emit('data', Buffer.from([1]))
+    t.emit('error', new Error('post-fail'))
+    t.emit('close')
+    expect(events).to.deep.equal([])
+  })
 })

@@ -9,7 +9,7 @@ Tiny shared building blocks for [SerialPilot](https://github.com/serialpilot/ser
 - `Device` — abstract `EventEmitter` subclass with an `open → opening → open → closing → closed` state machine.
 - `MockTransport` — in-memory `Transport` implementation used by every driver's tests.
 - `Transport` — the duplex interface drivers expect from a port.
-- `EventName`, `DeviceEvent` — shared event taxonomy types.
+- `DeviceState`, `BaseEventName`, `BaseEventPayloads`, `DriverError`, `makeDriverError` — shared event taxonomy types and error helper.
 - `createLogger(namespace)` — debug-namespaced logger factory (`serialpilot:driver:<name>`).
 
 ## Install

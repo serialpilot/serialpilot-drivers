@@ -26,6 +26,7 @@ export abstract class Device extends EventEmitter {
       this.#setState('open')
       this.emit('open')
     } catch (err) {
+      this.#unwireTransport()
       this.#setState('error')
       throw err
     }
