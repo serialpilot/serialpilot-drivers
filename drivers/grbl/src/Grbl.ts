@@ -1,5 +1,4 @@
-import { Device, type Transport } from '@serialpilot/driver-kit'
-import { LineBuffer } from './lineBuffer.ts'
+import { Device, LineBuffer, type Transport } from '@serialpilot/driver-kit'
 import { classify } from './protocol.ts'
 import { CommandQueue } from './CommandQueue.ts'
 import type { Status } from './types.ts'
