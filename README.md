@@ -2,7 +2,7 @@
 
 Higher-level device drivers built on [SerialPilot](https://github.com/serialpilot/serialpilot).
 
-This monorepo ships five packages:
+This monorepo ships six packages:
 
 | Package | Version | Purpose |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ This monorepo ships five packages:
 | [`@serialpilot/driver-gps`](./drivers/gps/) | 0.1.0 | NMEA 0183 GPS receiver — GGA/RMC/GSA/GSV, typed `Fix` events |
 | [`@serialpilot/driver-grbl`](./drivers/grbl/) | 0.1.0 | GRBL 1.1 CNC controller — typed status, command-queued G-code, real-time control |
 | [`@serialpilot/driver-esp-flasher`](./drivers/esp-flasher/) | 0.1.0 | ESP32/ESP8266 ROM-bootloader flasher — SLIP framing, chip detect, flash with progress |
+| [`@serialpilot/driver-modbus-rtu`](./drivers/modbus-rtu/) | 0.1.0 | Modbus RTU master — industrial automation, building management, energy meters |
 
 All drivers consume the published `serialpilot` core toolkit from npm. Each driver's own README has install + quickstart + API reference.
 
