@@ -1,1 +1,7 @@
-export {}
+export { EspFlasher } from './EspFlasher.ts'
+export type { EspFlasherOptions } from './EspFlasher.ts'
+export { slipEncode, SlipDecoder } from './slip.ts'
+export { encodeRequest, parseResponse, dataChecksum } from './frames.ts'
+export { CHIP_MAGIC_REG, identifyChip } from './chips.ts'
+export { Opcode } from './types.ts'
+export type { Request, Response, ChipInfo, Progress, FlashParams } from './types.ts'
