@@ -31,6 +31,7 @@ export default [
     files: ['**/*.test.ts'],
     rules: {
       '@typescript-eslint/no-require-imports': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
       'mocha/consistent-spacing-between-blocks': 'off',
       '@stylistic/max-statements-per-line': 'off',
     },
