@@ -42,7 +42,7 @@ describe('frames', () => {
 
   describe('parseResponse', () => {
     it('parses a successful SYNC response', () => {
-      const buf = Buffer.from([0x01, 0x08, 0x02, 0x00, 0,0,0,0, 0x00, 0x00])
+      const buf = Buffer.from([0x01, 0x08, 0x02, 0x00, 0, 0, 0, 0, 0x00, 0x00])
       const r = parseResponse(buf)
       expect(r).to.not.be.null
       expect(r!.opcode).to.equal(0x08)
@@ -60,7 +60,7 @@ describe('frames', () => {
     })
 
     it('reports non-zero status from the data tail', () => {
-      const buf = Buffer.from([0x01, 0x08, 0x02, 0x00, 0,0,0,0, 0x01, 0x05])
+      const buf = Buffer.from([0x01, 0x08, 0x02, 0x00, 0, 0, 0, 0, 0x01, 0x05])
       const r = parseResponse(buf)
       expect(r!.status).to.equal(0x05)
     })
@@ -70,12 +70,12 @@ describe('frames', () => {
     })
 
     it('returns null when direction byte is not 0x01', () => {
-      const buf = Buffer.from([0x00, 0x08, 0x02, 0x00, 0,0,0,0, 0,0])
+      const buf = Buffer.from([0x00, 0x08, 0x02, 0x00, 0, 0, 0, 0, 0, 0])
       expect(parseResponse(buf)).to.be.null
     })
 
     it('returns null when len does not match the data tail size', () => {
-      const buf = Buffer.from([0x01, 0x08, 0x04, 0x00, 0,0,0,0, 0x00, 0x00])
+      const buf = Buffer.from([0x01, 0x08, 0x04, 0x00, 0, 0, 0, 0, 0x00, 0x00])
       expect(parseResponse(buf)).to.be.null
     })
   })

@@ -9,7 +9,7 @@ const okResp = (opcode: number, value = 0, dataTail: number[] = [0, 0]): Respons
 describe('BinaryCommandQueue', () => {
   it('writes and resolves with a matching response', async () => {
     const writes: Buffer[] = []
-    const q = new BinaryCommandQueue({ write: async (b) => { writes.push(b) } })
+    const q = new BinaryCommandQueue({ write: async b => { writes.push(b) } })
     const p = q.enqueue(0x08, Buffer.from([1, 2]))
     await Promise.resolve()
     expect(writes).to.have.length(1)
@@ -40,7 +40,7 @@ describe('BinaryCommandQueue', () => {
 
   it('serializes — second request waits for first', async () => {
     const writes: Buffer[] = []
-    const q = new BinaryCommandQueue({ write: async (b) => { writes.push(b) } })
+    const q = new BinaryCommandQueue({ write: async b => { writes.push(b) } })
     const p1 = q.enqueue(0x08, Buffer.from([1]))
     const p2 = q.enqueue(0x0A, Buffer.from([2]))
     await Promise.resolve()
@@ -71,5 +71,16 @@ describe('BinaryCommandQueue', () => {
     try { await p2 } catch (e) { r2 = e }
     expect(r1.message).to.match(/reset/i)
     expect(r2).to.be.instanceOf(Error)
+  })
+
+  it('rejects the in-flight item when the writer rejects', async () => {
+    const q = new BinaryCommandQueue({
+      write: async () => { throw new Error('port closed mid-write') },
+    })
+    const p = q.enqueue(0x08, Buffer.alloc(0))
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect(rejected).to.be.instanceOf(Error)
+    expect(rejected.message).to.match(/port closed mid-write/i)
   })
 })
