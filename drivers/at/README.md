@@ -77,6 +77,7 @@ new AtModem({
 | `TIMEOUT` | No final result within `timeoutMs` (default 1000) |
 | `CLOSED` | Device was closed while the command was in flight |
 | `WRITE_FAILED` | Transport write failed mid-command |
+| `PARSE_FAILED` | Helper could not extract the expected value from the response (e.g. `getImei()` saw no IMEI line) |
 
 ## Limitations (v0.1)
 

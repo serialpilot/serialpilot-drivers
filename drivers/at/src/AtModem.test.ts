@@ -76,6 +76,16 @@ describe('AtModem', () => {
     expect(await p).to.equal('351234567890123')
   })
 
+  it('getIccid returns the ICCID', async () => {
+    const t = new MockTransport()
+    const m = new AtModem({ transport: t })
+    await m.open()
+    const p = m.getIccid()
+    await new Promise(r => setTimeout(r, 5))
+    injectLines(t, '8991101200003204510F', 'OK')
+    expect(await p).to.equal('8991101200003204510F')
+  })
+
   it('getImei rejects with PARSE_FAILED when no IMEI is present', async () => {
     const t = new MockTransport()
     const m = new AtModem({ transport: t })

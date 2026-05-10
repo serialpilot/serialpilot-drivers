@@ -77,6 +77,9 @@ describe('protocol', () => {
     it('extracts an IMEI from a +CGSN: prefix line', () => {
       expect(parseCgsn(['+CGSN: "351234567890123"'])).to.equal('351234567890123')
     })
+    it('extracts an IMEI from an unquoted +CGSN: prefix line', () => {
+      expect(parseCgsn(['+CGSN: 351234567890123'])).to.equal('351234567890123')
+    })
     it('returns null when no numeric line is present', () => {
       expect(parseCgsn(['random text', 'more text'])).to.be.null
       expect(parseCgsn([])).to.be.null
