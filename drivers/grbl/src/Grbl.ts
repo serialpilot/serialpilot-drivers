@@ -84,7 +84,10 @@ export class Grbl extends Device {
   }
 
   override async close(): Promise<void> {
-    if (this.#pollTimer) { clearInterval(this.#pollTimer); this.#pollTimer = null }
+    if (this.#pollTimer) {
+      clearInterval(this.#pollTimer)
+      this.#pollTimer = null
+    }
     this.#queue.cancelAll('device closed')
     await super.close()
   }
@@ -95,9 +98,11 @@ export class Grbl extends Device {
       const c = classify(line)
       switch (c.kind) {
         case 'ok':
-          this.#queue.handleOk(); break
+          this.#queue.handleOk()
+          break
         case 'error':
-          this.#queue.handleError(c.code, c.message); break
+          this.#queue.handleError(c.code, c.message)
+          break
         case 'status': {
           this.emit('status', c.data)
           while (this.#pendingStatusResolvers.length > 0) {
@@ -107,11 +112,14 @@ export class Grbl extends Device {
           break
         }
         case 'alarm':
-          this.emit('alarm', { code: c.code, message: c.message }); break
+          this.emit('alarm', { code: c.code, message: c.message })
+          break
         case 'feedback':
-          this.emit('feedback', { message: c.message }); break
+          this.emit('feedback', { message: c.message })
+          break
         case 'unknown':
-          this.emit('parse-error', { reason: 'unknown line', line: c.line }); break
+          this.emit('parse-error', { reason: 'unknown line', line: c.line })
+          break
       }
     }
   }

@@ -4,7 +4,7 @@ import { CommandQueue } from './CommandQueue.ts'
 describe('CommandQueue', () => {
   it('writes a single command and resolves on ok', async () => {
     const writes: string[] = []
-    const q = new CommandQueue({ write: async (line) => { writes.push(line) } })
+    const q = new CommandQueue({ write: async line => { writes.push(line) } })
     const p = q.enqueue('G0 X10\n')
     // Allow microtask for write() to be invoked
     await Promise.resolve()
@@ -27,7 +27,7 @@ describe('CommandQueue', () => {
 
   it('serializes — second command does not write until first completes', async () => {
     const writes: string[] = []
-    const q = new CommandQueue({ write: async (line) => { writes.push(line) } })
+    const q = new CommandQueue({ write: async line => { writes.push(line) } })
     const p1 = q.enqueue('first\n')
     const p2 = q.enqueue('second\n')
     await Promise.resolve()
@@ -42,7 +42,7 @@ describe('CommandQueue', () => {
 
   it('respects maxInFlight > 1 (issues both writes immediately)', async () => {
     const writes: string[] = []
-    const q = new CommandQueue({ write: async (line) => { writes.push(line) }, maxInFlight: 2 })
+    const q = new CommandQueue({ write: async line => { writes.push(line) }, maxInFlight: 2 })
     const p1 = q.enqueue('a\n')
     const p2 = q.enqueue('b\n')
     await Promise.resolve()

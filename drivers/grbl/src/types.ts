@@ -1,5 +1,5 @@
-export type GrblState =
-  | 'Idle' | 'Run' | 'Hold' | 'Jog' | 'Alarm' | 'Door' | 'Check' | 'Home' | 'Sleep'
+export type GrblState
+  = | 'Idle' | 'Run' | 'Hold' | 'Jog' | 'Alarm' | 'Door' | 'Check' | 'Home' | 'Sleep'
 
 export interface Vec3 { x: number, y: number, z: number }
 

@@ -28,39 +28,55 @@ export function parseStatus(line: string): Status | null {
     const value = parts[i].slice(colon + 1)
     switch (key) {
       case 'MPos': {
-        const v = parseVec3(value); if (!v) return null
-        out.mPos = v; break
+        const v = parseVec3(value)
+        if (!v) return null
+        out.mPos = v
+        break
       }
       case 'WPos': {
-        const v = parseVec3(value); if (!v) return null
-        out.wPos = v; break
+        const v = parseVec3(value)
+        if (!v) return null
+        out.wPos = v
+        break
       }
       case 'WCO': {
-        const v = parseVec3(value); if (!v) return null
-        out.wco = v; break
+        const v = parseVec3(value)
+        if (!v) return null
+        out.wco = v
+        break
       }
       case 'FS': {
         const fs = value.split(',')
         if (fs.length !== 2) return null
-        const f = num(fs[0]); const s = num(fs[1])
+        const f = num(fs[0])
+        const s = num(fs[1])
         if (f === null || s === null) return null
-        out.feed = f; out.spindle = s; break
+        out.feed = f
+        out.spindle = s
+        break
       }
       case 'Bf': {
         const bf = value.split(',')
         if (bf.length !== 2) return null
-        const p = num(bf[0]); const r = num(bf[1])
+        const p = num(bf[0])
+        const r = num(bf[1])
         if (p === null || r === null) return null
-        out.plannerAvail = p; out.rxAvail = r; break
+        out.plannerAvail = p
+        out.rxAvail = r
+        break
       }
       case 'Pn':
-        out.pins = value; break
+        out.pins = value
+        break
       case 'Ov': {
         const ov = value.split(',')
         if (ov.length !== 3) return null
-        const f = num(ov[0]); const r = num(ov[1]); const s = num(ov[2])
+        const f = num(ov[0])
+        const r = num(ov[1])
+        const s = num(ov[2])
         if (f === null || r === null || s === null) return null
-        out.override = { feed: f, rapid: r, spindle: s }; break
+        out.override = { feed: f, rapid: r, spindle: s }
+        break
       }
       // unknown: ignored
     }
