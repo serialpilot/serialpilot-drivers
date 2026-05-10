@@ -1,4 +1,4 @@
-# Phase 7 — `RequestQueue` extraction to `@serialpilot/driver-kit@0.5.0`
+# Phase 7 — `RequestQueue` extraction to `@serialpilot/driver-kit`
 
 **Date:** 2026-05-10
 **Author:** Ritesh Rana
@@ -17,7 +17,7 @@ Three independent reviewers (Phases 3, 5, 6) flagged this as accumulating tech d
 - No public API change for any driver. Existing tests are the contract; behaviour preservation is verifiable via the test suite.
 - No new feature work. Pure refactor.
 - No changes to driver-kit's existing exports beyond adding `RequestQueue`.
-- Driver-kit promotion does **not** require all four drivers to bump. The drivers just point at kit 0.5.0 via the workspace `*` resolver and inherit the new export.
+- Driver-kit promotion does **not** require all four drivers to bump. The drivers just point at kit via the workspace `*` resolver and inherit the new export.
 
 ## 4. Public API of `RequestQueue<TResp>`
 
@@ -216,7 +216,7 @@ export class ModbusRequestQueue {
 
 ## 8. Success criteria
 
-- `@serialpilot/driver-kit@0.5.0` exports `RequestQueue<TResp>`.
+- `@serialpilot/driver-kit` exports `RequestQueue<TResp>`.
 - All four driver queue files have shrunk by 50%+ (LOC), now consuming the kit's queue.
 - All 246 existing tests pass unchanged. ~10 new RequestQueue tests pass.
 - Lint/typecheck/build clean across all 6 packages.

@@ -963,13 +963,13 @@ Initial release. Plantower PM sensor driver for PMS5003, PMS1003, PMS3003. Activ
 
 - [ ] **Step 4: Update root README driver table**
 
-Add a row to the table in `README.md` for `@serialpilot/driver-plantower`. Also update the driver-kit version from 0.4.0 to 0.5.0 and update the package count from "six" to "seven". The new table row:
+Add a row to the table in `README.md` for `@serialpilot/driver-plantower`. Also update the driver-kit version to 0.1.0 and update the package count from "six" to "seven". The new table row:
 
 ```md
 | [`@serialpilot/driver-plantower`](./drivers/plantower/) | 0.1.0 | Plantower PM sensor — PMS5003/PMS1003/PMS3003 particulate matter readings |
 ```
 
-Change "six packages" to "seven packages" and update the driver-kit version from 0.4.0 to 0.5.0.
+Change "six packages" to "seven packages" and update the driver-kit version to 0.1.0.
 
 - [ ] **Step 5: Commit**
 

@@ -1,6 +1,6 @@
 {
   "name": "@serialpilot/driver-kit",
-  "version": "0.5.0",
+  "version": "0.1.0",
   "description": "Tiny shared building blocks for serialpilot device drivers — Device base, MockTransport, event taxonomy, logger.",
   "type": "module",
   "main": "./dist/index.js",

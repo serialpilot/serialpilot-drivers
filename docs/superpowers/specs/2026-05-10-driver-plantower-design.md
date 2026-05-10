@@ -3,7 +3,7 @@
 **Date:** 2026-05-10
 **Author:** Ritesh Rana
 **Status:** Approved
-**Related repo:** `serialpilot/serialpilot-drivers` · depends on `@serialpilot/driver-kit@0.5.0`
+**Related repo:** `serialpilot/serialpilot-drivers` · depends on `@serialpilot/driver-kit`
 
 ## 1. Goal
 

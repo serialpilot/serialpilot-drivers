@@ -6,7 +6,7 @@ This monorepo ships seven packages:
 
 | Package | Version | Purpose |
 | --- | --- | --- |
-| [`@serialpilot/driver-kit`](./packages/driver-kit/) | 0.5.0 | Shared building blocks: `Device` base, `Transport`, `MockTransport`, `RequestQueue`, `LineBuffer`, `createLogger` |
+| [`@serialpilot/driver-kit`](./packages/driver-kit/) | 0.1.0 | Shared building blocks: `Device` base, `Transport`, `MockTransport`, `RequestQueue`, `LineBuffer`, `createLogger` |
 | [`@serialpilot/driver-at`](./drivers/at/) | 0.1.0 | Generic AT-command framework — cellular/LoRa/WiFi-via-AT modems |
 | [`@serialpilot/driver-gps`](./drivers/gps/) | 0.1.0 | NMEA 0183 GPS receiver — GGA/RMC/GSA/GSV, typed `Fix` events |
 | [`@serialpilot/driver-grbl`](./drivers/grbl/) | 0.1.0 | GRBL 1.1 CNC controller — typed status, command-queued G-code, real-time control |

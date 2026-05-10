@@ -2,7 +2,7 @@
 
 > Implements `docs/superpowers/specs/2026-05-10-request-queue-extraction-design.md`.
 
-**Goal:** Promote a generic `RequestQueue<TResp>` to `@serialpilot/driver-kit@0.5.0` and refactor all four drivers (GRBL, ESP-flasher, AT, Modbus-RTU) to consume it. No public API change for any driver. The 246 existing tests are the contract — every one must keep passing.
+**Goal:** Promote a generic `RequestQueue<TResp>` to `@serialpilot/driver-kit` and refactor all four drivers (GRBL, ESP-flasher, AT, Modbus-RTU) to consume it. No public API change for any driver. The 246 existing tests are the contract — every one must keep passing.
 
 **Repo state at start:** `main` at `1409f32` (Phase 6 merge). 6 publishable packages, 246 tests passing.
 
@@ -273,14 +273,14 @@ git commit -m "feat(driver-kit): generic RequestQueue<TResp>"
 
 ## Task 2: driver-kit 0.5.0 release marker
 
-- Bump `packages/driver-kit/package.json` `0.4.0 → 0.5.0`
+- Bump `packages/driver-kit/package.json` version to `0.1.0`
 - Append CHANGELOG entry
 - Add `RequestQueue` to `packages/driver-kit/src/index.ts` exports
 - Add bullet to `packages/driver-kit/README.md` "What's exported"
 - Build dist (`npm run build` from kit dir or root)
 - Create `.changeset/driver-kit-0-5-0.md`
 
-Commit: `feat(driver-kit): RequestQueue<TResp> + 0.5.0 release marker`.
+Commit: `feat(driver-kit): RequestQueue<TResp> + 0.1.0 release marker`.
 
 ---
 
