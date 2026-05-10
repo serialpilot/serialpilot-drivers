@@ -51,20 +51,20 @@ export interface Gsv {
   totalMessages: number
   messageNumber: number
   satsInView: number
-  satellites: { prn: number; elevation: number | null; azimuth: number | null; snr: number | null }[]
+  satellites: { prn: number, elevation: number | null, azimuth: number | null, snr: number | null }[]
 }
 
-export type ParsedSentence =
-  | { kind: 'GGA'; data: Gga }
-  | { kind: 'RMC'; data: Rmc }
-  | { kind: 'GSA'; data: Gsa }
-  | { kind: 'GSV'; data: Gsv }
+export type ParsedSentence
+  = | { kind: 'GGA', data: Gga }
+    | { kind: 'RMC', data: Rmc }
+    | { kind: 'GSA', data: Gsa }
+    | { kind: 'GSV', data: Gsv }
 
 export interface ParseError {
   reason: string
   sentence: string
 }
 
-export type ParseResult =
-  | { ok: true; value: ParsedSentence }
-  | { ok: false; error: ParseError }
+export type ParseResult
+  = | { ok: true, value: ParsedSentence }
+    | { ok: false, error: ParseError }

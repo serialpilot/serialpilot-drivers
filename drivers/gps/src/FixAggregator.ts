@@ -8,8 +8,8 @@ export interface FixAggregatorOptions {
 export class FixAggregator {
   #windowMs: number
   #clock: () => number
-  #lastGga: { at: number; data: Gga } | null = null
-  #lastRmc: { at: number; data: Rmc } | null = null
+  #lastGga: { at: number, data: Gga } | null = null
+  #lastRmc: { at: number, data: Rmc } | null = null
 
   constructor(opts: FixAggregatorOptions = {}) {
     this.#windowMs = opts.windowMs ?? 1000

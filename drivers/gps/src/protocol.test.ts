@@ -31,7 +31,7 @@ describe('protocol.parse', () => {
   it('returns parse error on unknown sentence type', () => {
     const body = 'GPXYZ,1,2,3'
     let cs = 0; for (const c of body) cs ^= c.charCodeAt(0)
-    const sentence = `$${body}*${cs.toString(16).toUpperCase().padStart(2,'0')}`
+    const sentence = `$${body}*${cs.toString(16).toUpperCase().padStart(2, '0')}`
     const r = parse(sentence)
     expect(r.ok).to.be.false
     if (!r.ok) expect(r.error.reason).to.match(/unknown/i)
@@ -40,7 +40,7 @@ describe('protocol.parse', () => {
   it('returns parse error when the per-sentence parser rejects fields', () => {
     const body = 'GPGGA,123519'
     let cs = 0; for (const c of body) cs ^= c.charCodeAt(0)
-    const sentence = `$${body}*${cs.toString(16).toUpperCase().padStart(2,'0')}`
+    const sentence = `$${body}*${cs.toString(16).toUpperCase().padStart(2, '0')}`
     const r = parse(sentence)
     expect(r.ok).to.be.false
     if (!r.ok) expect(r.error.reason).to.match(/malformed|fields/i)
