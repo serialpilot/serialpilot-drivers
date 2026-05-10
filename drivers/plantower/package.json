@@ -1,0 +1,36 @@
+{
+  "name": "@serialpilot/driver-plantower",
+  "version": "0.1.0",
+  "description": "Plantower PM sensor driver for serialpilot — PMS5003, PMS1003, PMS3003 particulate matter readings.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist/", "src/", "!src/**/*.test.ts"],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "@serialpilot/driver-kit": "*"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.3"
+  },
+  "engines": { "node": ">=20.0.0" },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serialpilot/serialpilot-drivers.git",
+    "directory": "drivers/plantower"
+  },
+  "publishConfig": { "access": "public" },
+  "keywords": ["serialpilot", "driver", "plantower", "pms5003", "pms1003", "pms3003", "air-quality", "particulate"]
+}
