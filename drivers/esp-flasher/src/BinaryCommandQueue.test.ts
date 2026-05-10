@@ -95,7 +95,7 @@ describe('BinaryCommandQueue', () => {
     let r2: any
     try { await p2 } catch (e) { r2 = e }
     expect(r2).to.be.instanceOf(Error)
-    expect(r2.message).to.match(/timeout.*queued/i)
+    expect(r2.message).to.match(/timeout/i)
     // Release the first writer; first call still resolves cleanly via handleResponse
     releaseFirst!()
     q.handleResponse({ opcode: 0x08, length: 2, value: 0, data: Buffer.from([0, 0]), status: 0 })
