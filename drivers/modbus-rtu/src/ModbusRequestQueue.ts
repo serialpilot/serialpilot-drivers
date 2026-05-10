@@ -1,3 +1,4 @@
+import { RequestQueue } from '@serialpilot/driver-kit'
 import { FrameAccumulator } from './FrameAccumulator.ts'
 import { makeModbusError } from './types.ts'
 import type { ModbusError, ModbusErrorCode } from './types.ts'
@@ -11,23 +12,17 @@ export interface RequestOptions {
   timeoutMs?: number
 }
 
-interface PendingItem {
-  fc: number
-  expectedFixedLen: number | null
-  frame: Buffer
-  opts: RequestOptions
-  resolve: (frame: Buffer) => void
-  reject: (err: ModbusError) => void
-  timer: NodeJS.Timeout | null
-}
-
 const DEFAULT_TIMEOUT = 1000
 
+/**
+ * Modbus RTU request queue. Mechanics live in `@serialpilot/driver-kit`'s
+ * `RequestQueue`; this wrapper owns the length-driven `FrameAccumulator`
+ * and translates kit-originated errors into typed `ModbusError` values.
+ */
 export class ModbusRequestQueue {
+  #q = new RequestQueue<Buffer>()
   #write: (frame: Buffer) => Promise<void>
   #accumulator = new FrameAccumulator()
-  #inFlight: PendingItem | null = null
-  #pending: PendingItem[] = []
 
   constructor(opts: ModbusRequestQueueOptions) {
     this.#write = opts.write
@@ -39,75 +34,42 @@ export class ModbusRequestQueue {
     expectedFixedLen: number | null,
     opts: RequestOptions = {},
   ): Promise<Buffer> {
-    return new Promise<Buffer>((resolve, reject) => {
-      this.#pending.push({
-        fc, expectedFixedLen, frame, opts,
-        resolve,
-        reject: reject as (err: ModbusError) => void,
-        timer: null,
-      })
-      this.#pump()
+    const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT
+    return this.#q.enqueue(async () => {
+      this.#accumulator.expect({ fc, fixedLength: expectedFixedLen })
+      await this.#write(frame)
+    }, { timeoutMs }).catch((err: Error & { code?: string }) => {
+      if (err.code !== undefined) throw err
+      if (typeof err.message === 'string' && /^Request timeout/i.test(err.message)) {
+        throw makeModbusError(
+          'TIMEOUT',
+          `Modbus request timed out after ${timeoutMs}ms (fc 0x${fc.toString(16)})`,
+        )
+      }
+      throw makeModbusError('WRITE_FAILED', err.message)
     })
   }
 
   /** Hand inbound bytes to the framer; resolve the in-flight promise when a frame closes. */
   handleData(chunk: Buffer): void {
-    if (!this.#inFlight) return
+    if (!this.#q.inFlight) return
     let frame: Buffer | null
     try {
       frame = this.#accumulator.push(chunk)
     } catch (err) {
-      const item = this.#inFlight
-      this.#inFlight = null
-      if (item.timer) clearTimeout(item.timer)
       this.#accumulator.clear()
-      item.reject(makeModbusError('INVALID_RESPONSE', err instanceof Error ? err.message : String(err)))
-      this.#pump()
+      this.#q.rejectCurrent(makeModbusError(
+        'INVALID_RESPONSE',
+        err instanceof Error ? err.message : String(err),
+      ))
       return
     }
     if (frame === null) return
-    const item = this.#inFlight
-    this.#inFlight = null
-    if (item.timer) clearTimeout(item.timer)
-    item.resolve(frame)
-    this.#pump()
+    this.#q.resolveCurrent(frame)
   }
 
   cancelAll(reason: ModbusErrorCode): void {
-    if (this.#inFlight) {
-      if (this.#inFlight.timer) clearTimeout(this.#inFlight.timer)
-      this.#inFlight.reject(makeModbusError(reason, `Modbus request aborted: ${reason}`))
-      this.#inFlight = null
-      this.#accumulator.clear()
-    }
-    for (const item of this.#pending) {
-      item.reject(makeModbusError(reason, `Modbus request aborted: ${reason}`))
-    }
-    this.#pending = []
-  }
-
-  #pump(): void {
-    if (this.#inFlight || this.#pending.length === 0) return
-    const item = this.#pending.shift()!
-    const timeoutMs = item.opts.timeoutMs ?? DEFAULT_TIMEOUT
-    this.#inFlight = item
-    this.#accumulator.expect({ fc: item.fc, fixedLength: item.expectedFixedLen })
-    item.timer = setTimeout(() => {
-      if (this.#inFlight === item) {
-        this.#inFlight = null
-        this.#accumulator.clear()
-        item.reject(makeModbusError('TIMEOUT', `Modbus request timed out after ${timeoutMs}ms (fc 0x${item.fc.toString(16)})`))
-        this.#pump()
-      }
-    }, timeoutMs)
-    this.#write(item.frame).catch(err => {
-      if (this.#inFlight === item) {
-        this.#inFlight = null
-        if (item.timer) clearTimeout(item.timer)
-        this.#accumulator.clear()
-        item.reject(makeModbusError('WRITE_FAILED', err instanceof Error ? err.message : String(err)))
-        this.#pump()
-      }
-    })
+    this.#accumulator.clear()
+    this.#q.cancelAll(makeModbusError(reason, `Modbus request aborted: ${reason}`) as ModbusError)
   }
 }

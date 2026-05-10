@@ -26,3 +26,9 @@
 ### Minor Changes
 
 - Promoted `LineBuffer` (CRLF/LF chunked line splitter) from `drivers/gps` and `drivers/grbl` into the kit. Both drivers now consume it from `@serialpilot/driver-kit` so they don't drift.
+
+## 0.5.0
+
+### Minor Changes
+
+- Promoted `RequestQueue<TResp>` (generic FIFO request/response queue with timeouts, `cancelAll`, and configurable `maxInFlight`) into the kit. Drivers GRBL, ESP-flasher, AT, and Modbus-RTU all consume it directly. Their per-driver queue files become thin wrappers that own only response recognition.
