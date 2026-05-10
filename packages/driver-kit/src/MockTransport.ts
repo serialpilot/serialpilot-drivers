@@ -4,6 +4,7 @@ import type { Transport } from './Transport.ts'
 export class MockTransport extends EventEmitter implements Transport {
   #open = false
   readonly writeLog: Buffer[] = []
+  readonly signalsLog: { dtr?: boolean, rts?: boolean }[] = []
 
   get isOpen(): boolean {
     return this.#open
@@ -31,6 +32,10 @@ export class MockTransport extends EventEmitter implements Transport {
 
   injectError(err: Error): void {
     this.emit('error', err)
+  }
+
+  async setSignals(opts: { dtr?: boolean, rts?: boolean }): Promise<void> {
+    this.signalsLog.push({ ...opts })
   }
 
   clearWriteLog(): void {

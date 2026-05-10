@@ -62,4 +62,19 @@ describe('MockTransport', () => {
     t.clearWriteLog()
     expect(t.writeLog).to.deep.equal([])
   })
+
+  it('records setSignals calls in signalsLog', async () => {
+    const t = new MockTransport()
+    await t.setSignals({ dtr: true, rts: false })
+    await t.setSignals({ rts: true })
+    expect(t.signalsLog).to.deep.equal([
+      { dtr: true, rts: false },
+      { rts: true },
+    ])
+  })
+
+  it('signalsLog starts empty', () => {
+    const t = new MockTransport()
+    expect(t.signalsLog).to.deep.equal([])
+  })
 })
