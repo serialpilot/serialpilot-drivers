@@ -22,4 +22,4 @@ npm start -- /dev/ttyUSB0
 
 - `@serialpilot/driver-grbl` against a real port.
 - Live status frame parsing via `pollStatus(250)`.
-- Real-time commands (`feedHold`, `cycleStart`, `softReset`) bypassing the queue.
+- Soft-reset (`r`) bypassing the queue. `feedHold()` and `cycleStart()` are not wired to keys here but are available on the driver.

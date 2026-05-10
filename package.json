@@ -9,7 +9,7 @@
   "packageManager": "npm@10.9.2",
   "license": "MIT",
   "scripts": {
-    "build": "lerna run build",
+    "build": "lerna run clean && lerna run build",
     "format": "eslint --fix",
     "lint": "eslint",
     "outdated": "lerna exec --no-bail npm outdated && npm outdated",
@@ -19,7 +19,8 @@
     "changeset": "changeset",
     "test": "nyc --reporter lcov --reporter text mocha",
     "test:watch": "mocha -w",
-    "typecheck": "lerna exec tsc"
+    "typecheck": "lerna exec tsc && npm run typecheck:examples",
+    "typecheck:examples": "for d in examples/*/; do (cd \"$d\" && npx tsc --noEmit) || exit 1; done"
   },
   "repository": {
     "type": "git",
