@@ -60,6 +60,7 @@ export class ModbusRequestQueue {
       const item = this.#inFlight
       this.#inFlight = null
       if (item.timer) clearTimeout(item.timer)
+      this.#accumulator.clear()
       item.reject(makeModbusError('INVALID_RESPONSE', err instanceof Error ? err.message : String(err)))
       this.#pump()
       return

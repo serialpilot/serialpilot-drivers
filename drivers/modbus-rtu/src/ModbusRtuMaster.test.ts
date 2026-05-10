@@ -104,6 +104,22 @@ describe('ModbusRtuMaster', () => {
     expect((rejected as ModbusError).code).to.equal('CRC_MISMATCH')
   })
 
+  it('wrong FC rejects with FUNCTION_MISMATCH', async () => {
+    const t = new MockTransport()
+    const m = new ModbusRtuMaster({ transport: t })
+    await m.open()
+    const p = m.readHoldingRegisters(1, 0, 1)
+    await new Promise(r => setTimeout(r, 5))
+    // Inject a valid FC04 response when FC03 was expected.
+    // Slave will report FC04 in the response — but the accumulator was set
+    // up for FC03, so the byteCount-driven length still works (FC03/FC04
+    // share the same response shape).
+    t.inject(buildReadResponse(1, 0x04, [10]))
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect((rejected as ModbusError).code).to.equal('FUNCTION_MISMATCH')
+  })
+
   it('wrong slave addr rejects with ADDRESS_MISMATCH', async () => {
     const t = new MockTransport()
     const m = new ModbusRtuMaster({ transport: t })

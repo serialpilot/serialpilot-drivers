@@ -12,11 +12,8 @@ describe('crc', () => {
       expect(crc16Modbus(Buffer.from([0x01, 0x03, 0x00, 0x00, 0x00, 0x0A]))).to.equal(0xCDC5)
     })
 
-    it('produces a 16-bit value for arbitrary input', () => {
-      const v = crc16Modbus(Buffer.from([0x01, 0x06, 0x00, 0x01, 0x00, 0x03]))
-      expect(v).to.be.a('number')
-      expect(v).to.be.at.least(0)
-      expect(v).to.be.at.most(0xFFFF)
+    it('matches a known FC06 request CRC: 01 06 00 01 00 03 → 0x0B98', () => {
+      expect(crc16Modbus(Buffer.from([0x01, 0x06, 0x00, 0x01, 0x00, 0x03]))).to.equal(0x0B98)
     })
 
     it('produces different CRCs for different inputs', () => {
