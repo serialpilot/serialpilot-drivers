@@ -81,7 +81,7 @@ describe('frames', () => {
     })
 
     it('throws EXCEPTION with .exceptionCode for FC|0x80 frames', () => {
-      const body = Buffer.from([0x01, 0x83, 0x02])  // 0x03 | 0x80 = 0x83, exception code 2 (illegal data address)
+      const body = Buffer.from([0x01, 0x83, 0x02]) // 0x03 | 0x80 = 0x83, exception code 2 (illegal data address)
       const frame = appendCrc(body)
       let threw: any
       try { parseResponse(frame, 1, FunctionCode.ReadHoldingRegisters) } catch (e) { threw = e }
@@ -90,7 +90,7 @@ describe('frames', () => {
     })
 
     it('throws FUNCTION_MISMATCH when FC differs and is not an exception', () => {
-      const body = Buffer.from([0x01, 0x04, 0x02, 0x00, 0x0A])  // FC 4 instead of expected 3
+      const body = Buffer.from([0x01, 0x04, 0x02, 0x00, 0x0A]) // FC 4 instead of expected 3
       const frame = appendCrc(body)
       let threw: any
       try { parseResponse(frame, 1, FunctionCode.ReadHoldingRegisters) } catch (e) { threw = e }
@@ -111,7 +111,7 @@ describe('frames', () => {
     })
 
     it('throws INVALID_RESPONSE when byteCount mismatches', () => {
-      const data = Buffer.from([0x06, 0x00, 0x0A, 0x00, 0x0B])  // says 6 bytes but only has 4
+      const data = Buffer.from([0x06, 0x00, 0x0A, 0x00, 0x0B]) // says 6 bytes but only has 4
       let threw: any
       try { decodeReadResponse(data) } catch (e) { threw = e }
       expect((threw as ModbusError).code).to.equal('INVALID_RESPONSE')

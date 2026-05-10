@@ -83,7 +83,7 @@ describe('ModbusRtuMaster', () => {
     await m.open()
     const p = m.readHoldingRegisters(1, 0, 5)
     await new Promise(r => setTimeout(r, 5))
-    t.inject(buildExceptionResponse(1, 0x03, 0x02))   // illegal data address
+    t.inject(buildExceptionResponse(1, 0x03, 0x02)) // illegal data address
     let rejected: any
     try { await p } catch (e) { rejected = e }
     expect((rejected as ModbusError).code).to.equal('EXCEPTION')
@@ -97,7 +97,7 @@ describe('ModbusRtuMaster', () => {
     const p = m.readHoldingRegisters(1, 0, 1)
     await new Promise(r => setTimeout(r, 5))
     const frame = buildReadResponse(1, 0x03, [10])
-    frame[3] ^= 0x01   // corrupt body
+    frame[3] ^= 0x01 // corrupt body
     t.inject(frame)
     let rejected: any
     try { await p } catch (e) { rejected = e }
@@ -110,7 +110,7 @@ describe('ModbusRtuMaster', () => {
     await m.open()
     const p = m.readHoldingRegisters(1, 0, 1)
     await new Promise(r => setTimeout(r, 5))
-    t.inject(buildReadResponse(2, 0x03, [10]))   // slave=2 instead of 1
+    t.inject(buildReadResponse(2, 0x03, [10])) // slave=2 instead of 1
     let rejected: any
     try { await p } catch (e) { rejected = e }
     expect((rejected as ModbusError).code).to.equal('ADDRESS_MISMATCH')
