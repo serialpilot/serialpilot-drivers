@@ -1,0 +1,44 @@
+{
+  "name": "@serialpilot/driver-gps",
+  "version": "0.1.0",
+  "description": "NMEA 0183 GPS receiver driver for serialpilot — parses GGA/RMC/GSA/GSV, emits typed fix events.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist/",
+    "src/",
+    "!src/**/*.test.ts"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "@serialpilot/driver-kit": "*"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serialpilot/serialpilot-drivers.git",
+    "directory": "drivers/gps"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": ["serialpilot", "driver", "gps", "nmea", "nmea0183", "gnss"]
+}
