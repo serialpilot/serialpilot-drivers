@@ -33,7 +33,7 @@ export interface ParseError {
   reason: string
 }
 
-export type ParseResult =
-  | { ok: true, kind: 'full', data: Reading, raw: RawReading }
-  | { ok: true, kind: 'compact', data: CompactReading, raw: RawReading }
-  | { ok: false, error: ParseError }
+export type ParseResult
+  = | { ok: true, kind: 'full', data: Reading, raw: RawReading }
+    | { ok: true, kind: 'compact', data: CompactReading, raw: RawReading }
+    | { ok: false, error: ParseError }
