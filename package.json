@@ -29,7 +29,8 @@
   "bugs": "https://github.com/serialpilot/serialpilot-drivers/issues",
   "workspaces": [
     "packages/*",
-    "drivers/*"
+    "drivers/*",
+    "examples/*"
   ],
   "devDependencies": {
     "@changesets/cli": "2.31.0",
