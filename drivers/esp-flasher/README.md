@@ -41,6 +41,7 @@ await esp.close()
 | `'progress'` | `{written, total}` | After each ACKed `FLASH_DATA` block |
 | `'chip'` | `{name, magic}` | After `chipDetect()` resolves |
 | `'error'` | `Error` | Inherited from `Device`; transport errors |
+| `'parse-error'` | `{reason, frame}` | Malformed inbound frame that didn't pass `parseResponse` validation |
 | Inherited | `'open' \| 'close' \| 'state' \| 'data'` | From `Device` |
 
 ## Limitations (v0.1)

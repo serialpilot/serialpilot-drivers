@@ -1,4 +1,4 @@
-export const enum Opcode {
+export enum Opcode {
   FLASH_BEGIN = 0x02,
   FLASH_DATA = 0x03,
   FLASH_END = 0x04,

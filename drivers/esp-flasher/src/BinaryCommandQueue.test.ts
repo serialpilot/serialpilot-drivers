@@ -83,4 +83,22 @@ describe('BinaryCommandQueue', () => {
     expect(rejected).to.be.instanceOf(Error)
     expect(rejected.message).to.match(/port closed mid-write/i)
   })
+
+  it('queued items hit their own timeout while waiting behind an in-flight command', async () => {
+    let releaseFirst: () => void
+    const firstWriteDone = new Promise<void>(r => { releaseFirst = r })
+    const q = new BinaryCommandQueue({
+      write: async () => { await firstWriteDone /* hold first writer until released */ },
+    })
+    const p1 = q.enqueue(0x08, Buffer.alloc(0)) // hangs in-flight
+    const p2 = q.enqueue(0x0A, Buffer.alloc(0), { timeoutMs: 30 }) // queued
+    let r2: any
+    try { await p2 } catch (e) { r2 = e }
+    expect(r2).to.be.instanceOf(Error)
+    expect(r2.message).to.match(/timeout.*queued/i)
+    // Release the first writer; first call still resolves cleanly via handleResponse
+    releaseFirst!()
+    q.handleResponse({ opcode: 0x08, length: 2, value: 0, data: Buffer.from([0, 0]), status: 0 })
+    await p1
+  })
 })

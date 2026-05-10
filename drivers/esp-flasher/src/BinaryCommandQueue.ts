@@ -30,10 +30,17 @@ export class BinaryCommandQueue {
       const item: PendingItem = { opcode, frame, resolve, reject, timer: null }
       if (opts.timeoutMs !== undefined) {
         item.timer = setTimeout(() => {
+          // Timeout fires whether the item is in-flight or still pending.
           if (this.#inFlight === item) {
             this.#inFlight = null
             item.reject(new Error(`Command timeout after ${opts.timeoutMs}ms (opcode 0x${opcode.toString(16)})`))
             this.#pump()
+            return
+          }
+          const idx = this.#pending.indexOf(item)
+          if (idx >= 0) {
+            this.#pending.splice(idx, 1)
+            item.reject(new Error(`Command timeout after ${opts.timeoutMs}ms while queued (opcode 0x${opcode.toString(16)})`))
           }
         }, opts.timeoutMs)
       }
@@ -64,7 +71,10 @@ export class BinaryCommandQueue {
       this.#inFlight.reject(err)
       this.#inFlight = null
     }
-    for (const item of this.#pending) item.reject(err)
+    for (const item of this.#pending) {
+      if (item.timer) clearTimeout(item.timer)
+      item.reject(err)
+    }
     this.#pending = []
   }
 
