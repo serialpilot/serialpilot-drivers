@@ -38,6 +38,7 @@ await grbl.softReset()
 | --- | --- | --- |
 | `'status'` | `Status` | `<...>` report — emit on every received status frame |
 | `'alarm'` | `{code, message}` | `ALARM:N` |
+| `'command-error'` | `{code, message}` | GRBL `error:N` line — also rejects the in-flight command's promise |
 | `'error'` | `Error` | Inherited from `Device`; surfaces transport errors |
 | `'feedback'` | `{message}` | `[MSG:...]` lines |
 | `'parse-error'` | `{reason, line}` | Unrecognized line content |
@@ -52,9 +53,10 @@ grbl.pollStatus(0)   // stop polling
 
 ## Limitations (v0.1)
 
-- 1 in-flight command (no streaming buffer protocol). Configurable in a future minor.
+- Default 1 in-flight command. Pass `maxInFlight` in `GrblOptions` to enable pipelining (requires firmware RX buffer space).
 - Soft-reset clears the local command queue (any pending `enqueue()` promises reject).
 - Real-time commands are fire-and-forget — no acknowledgement awaited.
+- `close()` rejects any pending `getStatus()` promises with a "device closed" error.
 
 ## License
 

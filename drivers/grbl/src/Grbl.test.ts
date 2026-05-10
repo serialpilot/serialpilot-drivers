@@ -141,4 +141,47 @@ describe('Grbl', () => {
     t.inject(Buffer.from('something weird\r\n'))
     expect(errors).to.have.length(1)
   })
+
+  it('emits a command-error event for GRBL error:N lines', async () => {
+    const t = new MockTransport()
+    const g = new Grbl({ transport: t })
+    await g.open()
+    const cmdErrors: any[] = []
+    g.on('command-error', e => cmdErrors.push(e))
+    const p = g.home()
+    await new Promise(r => setTimeout(r, 5))
+    t.inject(Buffer.from('error:9\r\n'))
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect(rejected).to.be.instanceOf(Error)
+    expect(cmdErrors).to.have.length(1)
+    expect(cmdErrors[0].code).to.equal(9)
+    expect(cmdErrors[0].message).to.match(/lock/i)
+  })
+
+  it('jog() rejects when no axes are provided', async () => {
+    const t = new MockTransport()
+    const g = new Grbl({ transport: t })
+    let rejected: any
+    try { await g.jog({ feed: 500 }) } catch (e) { rejected = e }
+    expect(rejected).to.be.instanceOf(Error)
+    expect(rejected.message).to.match(/at least one of x, y, or z/i)
+  })
+
+  it('close() rejects pending getStatus() promises and clears the poll timer', async () => {
+    const t = new MockTransport()
+    const g = new Grbl({ transport: t })
+    await g.open()
+    g.pollStatus(20)
+    const p = g.getStatus()
+    await g.close()
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect(rejected).to.be.instanceOf(Error)
+    expect(rejected.message).to.match(/closed/i)
+    // Poll timer was cleared — no further `?` writes after close.
+    t.clearWriteLog()
+    await new Promise(r => setTimeout(r, 60))
+    expect(t.writeLog).to.have.length(0)
+  })
 })

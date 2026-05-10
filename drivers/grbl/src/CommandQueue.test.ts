@@ -72,4 +72,15 @@ describe('CommandQueue', () => {
     expect(r1.message).to.match(/soft reset/i)
     expect(r2).to.be.instanceOf(Error)
   })
+
+  it('rejects the in-flight item when the writer rejects', async () => {
+    const q = new CommandQueue({
+      write: async () => { throw new Error('port closed mid-write') },
+    })
+    const p = q.enqueue('boom\n')
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect(rejected).to.be.instanceOf(Error)
+    expect(rejected.message).to.match(/port closed mid-write/i)
+  })
 })

@@ -21,7 +21,7 @@ export class Grbl extends Device {
   #buffer = new LineBuffer()
   #queue: CommandQueue
   #pollTimer: NodeJS.Timeout | null = null
-  #pendingStatusResolvers: ((s: Status) => void)[] = []
+  #pendingStatus: { resolve: (s: Status) => void, reject: (err: Error) => void }[] = []
 
   constructor(opts: GrblOptions) {
     super(opts.transport)
@@ -41,6 +41,9 @@ export class Grbl extends Device {
     if (params.x !== undefined) axes.push(`X${params.x}`)
     if (params.y !== undefined) axes.push(`Y${params.y}`)
     if (params.z !== undefined) axes.push(`Z${params.z}`)
+    if (axes.length === 0) {
+      throw new Error('jog() requires at least one of x, y, or z')
+    }
     return this.#queue.enqueue(`$J=G91 ${axes.join(' ')} F${params.feed}\n`)
   }
 
@@ -66,7 +69,7 @@ export class Grbl extends Device {
 
   async getStatus(): Promise<Status> {
     return new Promise<Status>((resolve, reject) => {
-      this.#pendingStatusResolvers.push(resolve)
+      this.#pendingStatus.push({ resolve, reject })
       this.transport.write('?').catch(reject)
     })
   }
@@ -89,6 +92,11 @@ export class Grbl extends Device {
       this.#pollTimer = null
     }
     this.#queue.cancelAll('device closed')
+    const closeErr = new Error('device closed')
+    while (this.#pendingStatus.length > 0) {
+      const p = this.#pendingStatus.shift()!
+      p.reject(closeErr)
+    }
     await super.close()
   }
 
@@ -102,12 +110,13 @@ export class Grbl extends Device {
           break
         case 'error':
           this.#queue.handleError(c.code, c.message)
+          this.emit('command-error', { code: c.code, message: c.message })
           break
         case 'status': {
           this.emit('status', c.data)
-          while (this.#pendingStatusResolvers.length > 0) {
-            const r = this.#pendingStatusResolvers.shift()!
-            r(c.data)
+          while (this.#pendingStatus.length > 0) {
+            const p = this.#pendingStatus.shift()!
+            p.resolve(c.data)
           }
           break
         }
