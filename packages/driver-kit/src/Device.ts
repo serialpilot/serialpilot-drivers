@@ -61,9 +61,9 @@ export abstract class Device extends EventEmitter {
   }
 
   #unwireTransport() {
-    this.transport.off('data', this.#onTransportData as never)
-    this.transport.off('error', this.#onTransportError as never)
-    this.transport.off('close', this.#onTransportClose as never)
+    this.transport.off('data', this.#onTransportData)
+    this.transport.off('error', this.#onTransportError)
+    this.transport.off('close', this.#onTransportClose)
   }
 
   #setState(next: DeviceState) {
