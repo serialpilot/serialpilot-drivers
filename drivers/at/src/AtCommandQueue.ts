@@ -1,6 +1,7 @@
+import { RequestQueue } from '@serialpilot/driver-kit'
 import { parseFinalResult } from './protocol.ts'
 import { makeAtError } from './types.ts'
-import type { AtError, AtResponse } from './types.ts'
+import type { AtResponse } from './types.ts'
 
 export interface AtCommandQueueOptions {
   /** Called with the command + CRLF appended. */
@@ -14,25 +15,20 @@ export interface EnqueueOptions {
   timeoutMs?: number
 }
 
-interface PendingItem {
-  cmd: string
-  resolve: (r: AtResponse) => void
-  reject: (err: AtError) => void
-  timeoutMs: number
-  timer: NodeJS.Timeout | null
-  /** Lines collected after echo strip (or all lines if echo:false). */
-  lines: string[]
-  /** Whether we still need to consume the echoed command line. */
-  awaitingEcho: boolean
-}
-
 const DEFAULT_TIMEOUT = 1000
 
+/**
+ * AT-command queue. Mechanics live in `@serialpilot/driver-kit`'s `RequestQueue`;
+ * this wrapper owns the multi-line response accumulation, optional echo
+ * stripping, and final-result-code recognition.
+ */
 export class AtCommandQueue {
+  #q = new RequestQueue<AtResponse>()
   #write: (raw: string) => Promise<void>
   #echo: boolean
-  #pending: PendingItem[] = []
-  #inFlight: PendingItem | null = null
+  #cmd: string | null = null
+  #lines: string[] = []
+  #awaitingEcho = false
 
   constructor(opts: AtCommandQueueOptions) {
     this.#write = opts.write
@@ -41,44 +37,42 @@ export class AtCommandQueue {
 
   /** True while a command is awaiting its final result code. */
   get isInFlight(): boolean {
-    return this.#inFlight !== null
+    return this.#q.inFlight > 0
   }
 
   enqueue(cmd: string, opts: EnqueueOptions = {}): Promise<AtResponse> {
-    return new Promise<AtResponse>((resolve, reject) => {
-      const item: PendingItem = {
-        cmd,
-        resolve,
-        reject: reject as (err: AtError) => void,
-        timeoutMs: opts.timeoutMs ?? DEFAULT_TIMEOUT,
-        timer: null,
-        lines: [],
-        awaitingEcho: this.#echo,
+    const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT
+    return this.#q.enqueue(async () => {
+      this.#cmd = cmd
+      this.#lines = []
+      this.#awaitingEcho = this.#echo
+      await this.#write(`${cmd}\r\n`)
+    }, { timeoutMs }).catch((err: Error & { code?: string }) => {
+      // Errors from rejectCurrent and cancelAll already carry .code (typed AtError).
+      // Kit-originated errors (timeout, write failure) don't — translate them here.
+      if (err.code !== undefined) throw err
+      if (typeof err.message === 'string' && /^Request timeout/i.test(err.message)) {
+        throw makeAtError('TIMEOUT', `AT command '${cmd}' timed out after ${timeoutMs}ms`)
       }
-      this.#pending.push(item)
-      this.#pump()
+      throw makeAtError('WRITE_FAILED', err.message)
     })
   }
 
   /** Hand a single inbound line to the queue. Should only be called when isInFlight. */
   handleLine(line: string): void {
-    const item = this.#inFlight
-    if (!item) return
-    if (item.awaitingEcho) {
-      // First non-empty line after the write should be the echoed command.
-      item.awaitingEcho = false
-      if (line === item.cmd) return
-      // If the modem didn't echo what we expected, treat this line as info.
+    if (!this.isInFlight) return
+    if (this.#awaitingEcho) {
+      this.#awaitingEcho = false
+      if (line === this.#cmd) return
+      // If the modem didn't echo what we expected, fall through and treat as info.
     }
     const final = parseFinalResult(line)
     if (!final) {
-      item.lines.push(line)
+      this.#lines.push(line)
       return
     }
-    if (item.timer) clearTimeout(item.timer)
-    this.#inFlight = null
     if (final.kind === 'ok') {
-      item.resolve({ lines: item.lines, finalResult: 'OK' })
+      this.#q.resolveCurrent({ lines: this.#lines, finalResult: 'OK' })
     } else {
       const finalResult
         = final.kind === 'error'
@@ -92,41 +86,11 @@ export class AtCommandQueue {
           : final.kind === 'cme'
             ? `CME:${final.code}`
             : `CMS:${final.code}`
-      item.reject(makeAtError(code, `AT command '${item.cmd}' failed: ${finalResult}`))
+      this.#q.rejectCurrent(makeAtError(code, `AT command '${this.#cmd}' failed: ${finalResult}`))
     }
-    this.#pump()
   }
 
   cancelAll(reason: string): void {
-    if (this.#inFlight) {
-      if (this.#inFlight.timer) clearTimeout(this.#inFlight.timer)
-      this.#inFlight.reject(makeAtError(reason, `AT command '${this.#inFlight.cmd}' aborted: ${reason}`))
-      this.#inFlight = null
-    }
-    for (const item of this.#pending) {
-      item.reject(makeAtError(reason, `AT command '${item.cmd}' aborted: ${reason}`))
-    }
-    this.#pending = []
-  }
-
-  #pump(): void {
-    if (this.#inFlight || this.#pending.length === 0) return
-    const item = this.#pending.shift()!
-    this.#inFlight = item
-    item.timer = setTimeout(() => {
-      if (this.#inFlight === item) {
-        this.#inFlight = null
-        item.reject(makeAtError('TIMEOUT', `AT command '${item.cmd}' timed out after ${item.timeoutMs}ms`))
-        this.#pump()
-      }
-    }, item.timeoutMs)
-    this.#write(`${item.cmd}\r\n`).catch(err => {
-      if (this.#inFlight === item) {
-        this.#inFlight = null
-        if (item.timer) clearTimeout(item.timer)
-        item.reject(makeAtError('WRITE_FAILED', err instanceof Error ? err.message : String(err)))
-        this.#pump()
-      }
-    })
+    this.#q.cancelAll(makeAtError(reason, `AT command '${this.#cmd ?? ''}' aborted: ${reason}`))
   }
 }
