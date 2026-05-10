@@ -12,6 +12,7 @@ Tiny shared building blocks for [SerialPilot](https://github.com/serialpilot/ser
 - `DeviceState`, `BaseEventName`, `BaseEventPayloads`, `DriverError`, `makeDriverError` — shared event taxonomy types and error helper.
 - `createLogger(namespace)` — debug-namespaced logger factory (`serialpilot:driver:<name>`).
 - `LineBuffer` — CRLF/LF line splitter with stateful chunk buffering. Used by every text-based driver.
+- `RequestQueue<TResp>` — generic FIFO request/response queue with per-item timeouts, `cancelAll`, write-failure handling, and configurable `maxInFlight`. The driver supplies response recognition via `resolveCurrent()` / `rejectCurrent()`.
 - Optional `Transport.setSignals({dtr, rts})` for modem control. `MockTransport` records all calls to `signalsLog`.
 
 ## Install
