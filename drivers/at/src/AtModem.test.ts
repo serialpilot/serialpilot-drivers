@@ -130,4 +130,40 @@ describe('AtModem', () => {
     const r = await p
     expect(r.lines).to.deep.equal(['Quectel', 'EC25'])
   })
+
+  it('getIccid rejects with PARSE_FAILED when no ICCID is present', async () => {
+    const t = new MockTransport()
+    const m = new AtModem({ transport: t })
+    await m.open()
+    const p = m.getIccid()
+    await new Promise(r => setTimeout(r, 5))
+    injectLines(t, 'OK')
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect((rejected as AtError).code).to.equal('PARSE_FAILED')
+  })
+
+  it('getSignalStrength rejects with PARSE_FAILED when no +CSQ is present', async () => {
+    const t = new MockTransport()
+    const m = new AtModem({ transport: t })
+    await m.open()
+    const p = m.getSignalStrength()
+    await new Promise(r => setTimeout(r, 5))
+    injectLines(t, 'OK')
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect((rejected as AtError).code).to.equal('PARSE_FAILED')
+  })
+
+  it('getNetworkRegistration rejects with PARSE_FAILED when no +CREG is present', async () => {
+    const t = new MockTransport()
+    const m = new AtModem({ transport: t })
+    await m.open()
+    const p = m.getNetworkRegistration()
+    await new Promise(r => setTimeout(r, 5))
+    injectLines(t, 'OK')
+    let rejected: any
+    try { await p } catch (e) { rejected = e }
+    expect((rejected as AtError).code).to.equal('PARSE_FAILED')
+  })
 })

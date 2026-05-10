@@ -5,7 +5,7 @@ import type { AtError } from './types.ts'
 describe('AtCommandQueue', () => {
   it('writes command + CRLF and resolves with collected info lines on OK', async () => {
     const writes: string[] = []
-    const q = new AtCommandQueue({ write: async (s) => { writes.push(s) } })
+    const q = new AtCommandQueue({ write: async s => { writes.push(s) } })
     const p = q.enqueue('AT+CSQ')
     await Promise.resolve()
     expect(writes).to.deep.equal(['AT+CSQ\r\n'])
@@ -51,7 +51,7 @@ describe('AtCommandQueue', () => {
     const q = new AtCommandQueue({ write: async () => {}, echo: true })
     const p = q.enqueue('ATI')
     await Promise.resolve()
-    q.handleLine('ATI')           // echo — stripped
+    q.handleLine('ATI') // echo — stripped
     q.handleLine('Quectel')
     q.handleLine('EC25')
     q.handleLine('OK')
@@ -90,7 +90,7 @@ describe('AtCommandQueue', () => {
 
   it('serializes commands — second waits for first to complete', async () => {
     const writes: string[] = []
-    const q = new AtCommandQueue({ write: async (s) => { writes.push(s) } })
+    const q = new AtCommandQueue({ write: async s => { writes.push(s) } })
     const p1 = q.enqueue('AT+A')
     const p2 = q.enqueue('AT+B')
     await Promise.resolve()
