@@ -1,5 +1,4 @@
-import { Device, type Transport } from '@serialpilot/driver-kit'
-import { LineBuffer } from './lineBuffer.ts'
+import { Device, LineBuffer, type Transport } from '@serialpilot/driver-kit'
 import { parse } from './protocol.ts'
 import { FixAggregator } from './FixAggregator.ts'
 
