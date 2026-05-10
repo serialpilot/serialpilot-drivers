@@ -16,6 +16,8 @@ export abstract class Device extends EventEmitter {
   }
 
   async open(): Promise<void> {
+    // 'error' is intentionally allowed here: a failed open() is recoverable
+    // by retrying, since #unwireTransport() is called in the catch.
     if (this.#state === 'open' || this.#state === 'opening') {
       throw new Error('Device is already open')
     }
@@ -61,9 +63,9 @@ export abstract class Device extends EventEmitter {
   }
 
   #unwireTransport() {
-    this.transport.off('data', this.#onTransportData as never)
-    this.transport.off('error', this.#onTransportError as never)
-    this.transport.off('close', this.#onTransportClose as never)
+    this.transport.off('data', this.#onTransportData)
+    this.transport.off('error', this.#onTransportError)
+    this.transport.off('close', this.#onTransportClose)
   }
 
   #setState(next: DeviceState) {

@@ -1,0 +1,4 @@
+src/**/*.test.ts
+tsconfig.json
+.nyc_output/
+coverage/

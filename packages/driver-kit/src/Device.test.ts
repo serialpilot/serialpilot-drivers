@@ -119,4 +119,33 @@ describe('Device', () => {
     t.emit('close')
     expect(events).to.deep.equal([])
   })
+
+  it('allows open() to retry from error state after a previous open() failed', async () => {
+    let shouldFail = true
+    class FlakyTransport extends EventEmitter implements Transport {
+      isOpen = false
+      openCalls = 0
+
+      async open() {
+        this.openCalls += 1
+        if (shouldFail) throw new Error('first attempt fails')
+        this.isOpen = true
+      }
+
+      async close() { this.isOpen = false }
+
+      async write() { /* no-op */ }
+    }
+    const t = new FlakyTransport()
+    const d = new TestDevice(t)
+    let firstErr: unknown
+    try { await d.open() } catch (e) { firstErr = e }
+    expect(firstErr).to.be.instanceOf(Error)
+    expect(d.state).to.equal('error')
+
+    shouldFail = false
+    await d.open()
+    expect(d.state).to.equal('open')
+    expect(t.openCalls).to.equal(2)
+  })
 })
