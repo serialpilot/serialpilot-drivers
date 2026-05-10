@@ -1,0 +1,36 @@
+{
+  "name": "@serialpilot/driver-esp-flasher",
+  "version": "0.1.0",
+  "description": "ESP32/ESP8266 ROM-bootloader flasher for serialpilot — SLIP-framed binary protocol, sync, chip detect, erase, flash with progress, soft reboot.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist/", "src/", "!src/**/*.test.ts"],
+  "scripts": {
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "test": "mocha"
+  },
+  "dependencies": {
+    "@serialpilot/driver-kit": "*"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.3"
+  },
+  "engines": { "node": ">=20.0.0" },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/serialpilot/serialpilot-drivers.git",
+    "directory": "drivers/esp-flasher"
+  },
+  "publishConfig": { "access": "public" },
+  "keywords": ["serialpilot", "driver", "esp32", "esp8266", "flasher", "rom-bootloader", "slip"]
+}
