@@ -20,3 +20,9 @@
 
 - `Transport` interface gains optional `setSignals({dtr, rts})` for DTR/RTS modem control.
 - `MockTransport` records all `setSignals` calls to a public `signalsLog` array.
+
+## 0.4.0
+
+### Minor Changes
+
+- Promoted `LineBuffer` (CRLF/LF chunked line splitter) from `drivers/gps` and `drivers/grbl` into the kit. Both drivers now consume it from `@serialpilot/driver-kit` so they don't drift.
