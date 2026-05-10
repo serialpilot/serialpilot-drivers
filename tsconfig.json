@@ -1,0 +1,12 @@
+{
+  "extends": "@tsconfig/node24/tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@serialpilot/driver-kit": ["packages/driver-kit/src"]
+    },
+    "allowJs": false,
+    "checkJs": false,
+    "noEmit": true
+  }
+}
