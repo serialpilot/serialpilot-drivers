@@ -25,6 +25,7 @@ export class Gps extends Device {
 
   async stop(): Promise<void> {
     this.#processing = false
+    this.#buffer.clear()
   }
 
   #onData = (chunk: Buffer) => {

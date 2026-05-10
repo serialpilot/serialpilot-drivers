@@ -83,4 +83,22 @@ describe('Gps', () => {
     t.inject(Buffer.from(all.slice(50)))
     expect(fixes).to.have.length(1)
   })
+
+  it('discards a buffered partial line on stop()', async () => {
+    const t = new MockTransport()
+    const gps = new Gps({ transport: t })
+    await gps.open()
+    await gps.start()
+    const errors: ParseError[] = []
+    gps.on('parse-error', e => errors.push(e))
+    // Inject a partial line (no terminator) — buffered, not parsed.
+    t.inject(Buffer.from('$GPGGA,leftover-without-terminator'))
+    await gps.stop()
+    await gps.start()
+    // The remainder of an unrelated line arrives — without clear(), the buffered
+    // garbage would prepend, producing a parse-error. With clear(), this is just
+    // a fresh, valid sentence and no parse-error is emitted.
+    t.inject(Buffer.from(GGA))
+    expect(errors).to.deep.equal([])
+  })
 })

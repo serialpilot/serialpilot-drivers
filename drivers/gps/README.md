@@ -44,7 +44,8 @@ await gps.start()
 
 - Read-only. No PMTK / UBX configuration writes.
 - No `'fix'` if only GGA arrives without an RMC inside the window (waits for both).
-- 1000 ms aggregation window is fixed.
+- 1000 ms aggregation window default; configurable via `GpsOptions.fixWindowMs`.
+- `stop()` discards any buffered partial line so a subsequent `start()` begins fresh.
 
 ## License
 
