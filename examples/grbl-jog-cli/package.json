@@ -1,0 +1,18 @@
+{
+  "name": "@serialpilot-examples/grbl-jog-cli",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts"
+  },
+  "dependencies": {
+    "@serialpilot/driver-grbl": "*",
+    "@serialpilot/driver-kit": "*",
+    "serialpilot": "^1.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "25.0.3",
+    "tsx": "4.20.6"
+  }
+}
